@@ -27,6 +27,8 @@ jobs:
   publish:
     name: Generate changelog and publish to NPM
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     needs: test
     if: github.event_name == 'release' && github.event.action == 'created'
 
