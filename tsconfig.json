@@ -1,16 +1,18 @@
 {
   "compilerOptions": {
-    "target": "esnext",
-    "lib": ["esnext", "dom"],
+    // Coherent GT in MSFS runs nothing newer.
+    "target": "es2015",
+    "lib": ["es2015", "dom"],
     "module": "preserve",
     "strict": true,
-    "noEmit": true,
     "skipLibCheck": true,
-    "erasableSyntaxOnly": true,
-    "types": ["node"],
-    "paths": {
-      "@navigraph/pkce": ["."]
-    }
+    "types": [],
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "."
   },
-  "include": ["src", "__tests__", "scripts", "tsdown.config.mts"]
+  "include": ["src"],
+  // Also keeps the outDir "." from excluding every file.
+  "exclude": ["src/*.test.mts"]
 }

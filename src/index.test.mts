@@ -4,11 +4,8 @@ import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { afterEach, describe, test } from "node:test"
-// Resolves through `paths` in tsconfig.json to this package's index.d.ts.
-import type pkceFunction from "@navigraph/pkce"
-
 const require = createRequire(import.meta.url)
-const pkce: typeof pkceFunction = require("../index.js")
+const pkce = require("../index.js")
 
 function setWindow(window: unknown) {
   Object.defineProperty(globalThis, "window", { value: window, configurable: true, writable: true })

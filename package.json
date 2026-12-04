@@ -5,9 +5,8 @@
   "main": "index.js",
   "types": "./index.d.ts",
   "scripts": {
-    "build": "tsdown && tsc -p tsconfig.build.json && node scripts/wrap-declaration.mts",
-    "typecheck": "tsc",
-    "test": "bun run build && node --test __tests__/*.spec.mts",
+    "build": "tsdown",
+    "test": "bun run build && node --test src/*.test.mts",
     "prepack": "bun run build"
   },
   "keywords": [
