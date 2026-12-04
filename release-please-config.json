@@ -1,6 +1,24 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
   "bootstrap-sha": "041904b37c43d2d019b4fb58b5c6cc86c9541c16",
+  "pull-request-title-pattern": "Release ${version}",
+  "pull-request-header": "This PR is kept up-to-date as PRs are merged. To create a release, just merge this PR!",
+  "pull-request-footer": " ",
+  "extra-label": "release,automated-pr",
+  "changelog-sections": [
+    { "type": "feat", "section": "🚀 Features" },
+    { "type": "fix", "section": "🐛 Fixes" },
+    { "type": "test", "section": "🧪 Tests" },
+    { "type": "chore", "section": "🛠️ Maintenance" },
+    { "type": "build", "section": "🛠️ Maintenance" },
+    { "type": "refactor", "section": "🛠️ Maintenance" },
+    { "type": "ci", "section": "🤖 CI/CD" },
+    { "type": "docs", "section": "📄 Documentation" },
+    { "type": "perf", "section": "📈 Performance Improvements" },
+    { "type": "deps", "section": "📦 Dependencies" },
+    { "type": "revert", "section": "🤷‍♂️ Uncategorized changes" },
+    { "type": "style", "section": "🤷‍♂️ Uncategorized changes" }
+  ],
   "packages": {
     ".": {
       "release-type": "node",
