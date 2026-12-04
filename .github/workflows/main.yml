@@ -16,13 +16,15 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 14.x
-          cache: npm
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Test
-        run: npm test -- --ci --coverage --maxWorkers=2
+        run: bun run test -- --ci --coverage --maxWorkers=2
 
   publish:
     name: Generate changelog and publish to NPM
@@ -46,13 +48,15 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 26
-          cache: npm
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Generate changelog & tag commit
-        run: npm run release
+        run: bun run release
 
       - name: Publish to NPM
         run: npm publish --access public
