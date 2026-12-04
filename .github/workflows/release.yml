@@ -1,24 +1,54 @@
 name: Release
+
+# Release Please keeps a release PR open for the unreleased commits on main. Merging it tags the version, creates the
+# GitHub release, and publishes the package to npm with trusted publishing.
+#
+# Only the pack job installs dependencies and builds code, and it holds no publish credentials. The publish job only
+# publishes the packed tarball.
+
 on:
-  release:
-    types:
-      - created
+  push:
+    branches:
+      - main
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
 jobs:
-  publish:
-    name: Generate changelog and publish to NPM
+  release-please:
+    name: Update release PR or create release
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      release-created: ${{ steps.release.outputs.release_created }}
+    steps:
+      # The App's PR runs the repo's checks, which a PR from GITHUB_TOKEN wouldn't.
+      - name: Mint App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.NAVIGRAPH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.NAVIGRAPH_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Update release PR or create release
+        id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+  pack:
+    name: Build and pack
+    needs: release-please
+    if: needs.release-please.outputs.release-created == 'true'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      id-token: write
-
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
-
-      - name: Set up git credentials
-        run: |
-          git config user.name github-actions
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+        with:
+          persist-credentials: false
 
       - name: Configure node
         uses: actions/setup-node@v6
@@ -34,16 +64,35 @@ jobs:
       - name: Build and test
         run: bun run test
 
-      - name: Type-check
-        run: bun run typecheck
-
-      - name: Generate changelog & tag commit
-        run: bun run release
-
       # prepack builds index.js and index.d.ts.
-      - name: Publish to NPM
-        run: npm publish --access public
+      - name: Pack
+        run: npm pack
 
-      - name: Push changes to repository
-        run: |
-          git push
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: "*.tgz"
+          if-no-files-found: error
+
+  publish:
+    name: Publish to npm
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # for npm trusted publishing
+    steps:
+      - name: Download package
+        uses: actions/download-artifact@v8
+        with:
+          name: package
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Configure node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Publish to npm
+        run: npm publish ./*.tgz --access public

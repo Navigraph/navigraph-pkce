@@ -8,8 +8,7 @@
     "build": "tsdown && tsc -p tsconfig.build.json && node scripts/wrap-declaration.mts",
     "typecheck": "tsc",
     "test": "bun run build && node --test __tests__/*.spec.mts",
-    "prepack": "bun run build",
-    "release": "standard-version"
+    "prepack": "bun run build"
   },
   "keywords": [
     "PKCE",
@@ -35,7 +34,6 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "acorn": "^8.19.0",
-    "standard-version": "^9.3.1",
     "tsdown": "^0.23.8",
     "typescript": "^7.0.2"
   }
