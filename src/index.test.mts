@@ -4,8 +4,18 @@ import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { afterEach, describe, test } from "node:test"
+import pkce from "./index.ts"
+
 const require = createRequire(import.meta.url)
-const pkce = require("../index.js")
+
+const RFC_7636_BYTES = [
+  116, 24, 223, 180, 151, 153, 224, 37, 79, 250, 96, 125, 216, 173, 187, 186, 22, 212, 37, 77, 105,
+  214, 191, 240, 91, 88, 5, 88, 83, 132, 141, 121,
+]
+const RFC_7636_PAIR = {
+  code_verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+  code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+}
 
 function setWindow(window: unknown) {
   Object.defineProperty(globalThis, "window", { value: window, configurable: true, writable: true })
@@ -20,15 +30,9 @@ afterEach(() => setWindow(undefined))
 
 describe("pkce", () => {
   test("returns the example pair of RFC 7636 appendix B for its random bytes", () => {
-    setRandomBytes([
-      116, 24, 223, 180, 151, 153, 224, 37, 79, 250, 96, 125, 216, 173, 187, 186, 22, 212, 37, 77,
-      105, 214, 191, 240, 91, 88, 5, 88, 83, 132, 141, 121,
-    ])
+    setRandomBytes(RFC_7636_BYTES)
 
-    assert.deepEqual(pkce(), {
-      code_verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
-      code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
-    })
+    assert.deepEqual(pkce(), RFC_7636_PAIR)
   })
 
   // Pairs that version 1.0.3, the last hand-written index.js, returned.
@@ -60,9 +64,13 @@ describe("pkce", () => {
   })
 })
 
+// The built files, which `bun run test` builds first.
 describe("the published package", () => {
-  test("exports pkce as module.exports", () => {
-    assert.equal(typeof pkce, "function")
+  test("index.js exports pkce as module.exports", () => {
+    const builtPkce: typeof pkce = require("../index.js")
+    setRandomBytes(RFC_7636_BYTES)
+
+    assert.deepEqual(builtPkce(), RFC_7636_PAIR)
   })
 
   // Coherent GT in MSFS runs nothing newer.

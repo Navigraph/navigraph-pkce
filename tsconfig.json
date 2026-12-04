@@ -6,13 +6,11 @@
     "module": "preserve",
     "strict": true,
     "skipLibCheck": true,
-    "types": [],
-    "declaration": true,
-    "emitDeclarationOnly": true,
-    "rootDir": "src",
-    "outDir": "."
+    "types": ["node"],
+    "noEmit": true,
+    // The tests import src/index.ts, which Node runs by stripping its types.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   },
-  "include": ["src"],
-  // Also keeps the outDir "." from excluding every file.
-  "exclude": ["src/*.test.mts"]
+  "include": ["src"]
 }
