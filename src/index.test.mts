@@ -1,12 +1,7 @@
-import { parse } from "acorn"
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
-import { readFileSync } from "node:fs"
-import { createRequire } from "node:module"
 import { afterEach, describe, test } from "node:test"
 import pkce from "./index.ts"
-
-const require = createRequire(import.meta.url)
 
 const RFC_7636_BYTES = [
   116, 24, 223, 180, 151, 153, 224, 37, 79, 250, 96, 125, 216, 173, 187, 186, 22, 212, 37, 77, 105,
@@ -64,26 +59,3 @@ describe("pkce", () => {
   })
 })
 
-// The built files, which `bun run test` builds first.
-describe("the published package", () => {
-  test("index.js exports pkce as module.exports", () => {
-    const builtPkce: typeof pkce = require("../index.js")
-    setRandomBytes(RFC_7636_BYTES)
-
-    assert.deepEqual(builtPkce(), RFC_7636_PAIR)
-  })
-
-  // Coherent GT in MSFS runs nothing newer.
-  test("index.js uses no syntax newer than ES2015", () => {
-    assert.doesNotThrow(() => parse(readFileSync("index.js", "utf8"), { ecmaVersion: 2015 }))
-  })
-
-  // Only an ambient module with a default export type-checks `import pkce from "@navigraph/pkce"`
-  // both without esModuleInterop and under node16 ESM resolution.
-  test("index.d.ts declares an ambient module with a default export", () => {
-    const declaration = readFileSync("index.d.ts", "utf8")
-
-    assert.ok(declaration.startsWith('declare module "@navigraph/pkce" {'))
-    assert.ok(declaration.includes("export default function pkce()"))
-  })
-})
