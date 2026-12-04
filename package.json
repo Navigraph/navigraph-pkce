@@ -5,8 +5,10 @@
   "main": "index.js",
   "types": "./index.d.ts",
   "scripts": {
+    "build": "tsdown && tsc -p tsconfig.build.json && node scripts/wrap-declaration.mts",
     "typecheck": "tsc",
-    "test": "node --test __tests__/*.spec.mts",
+    "test": "bun run build && node --test __tests__/*.spec.mts",
+    "prepack": "bun run build",
     "release": "standard-version"
   },
   "keywords": [
@@ -34,6 +36,7 @@
     "@types/node": "^26.6.11",
     "acorn": "^8.19.0",
     "standard-version": "^9.3.1",
+    "tsdown": "^0.23.8",
     "typescript": "^7.0.2"
   }
 }

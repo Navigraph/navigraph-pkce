@@ -12,5 +12,5 @@
       "@navigraph/pkce": ["."]
     }
   },
-  "include": ["__tests__"]
+  "include": ["src", "__tests__", "scripts", "tsdown.config.mts"]
 }
